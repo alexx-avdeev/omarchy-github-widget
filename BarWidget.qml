@@ -11,7 +11,7 @@ import qs.Ui
 // and is re-run every refreshIntervalSec (default 10 min).
 BarWidget {
   id: root
-  moduleName: "alexey.github"
+  moduleName: "alexx-avdeev.github"
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
@@ -37,7 +37,7 @@ BarWidget {
   readonly property real step: Math.min(Style.space(11) + gap, (column.width - gutter) / weekCount)
   readonly property real cell: Math.max(4, step - gap)
 
-  // Lets `omarchy-shell shell summon alexey.github` (and hotkeys) open it.
+  // Lets `omarchy-shell shell summon alexx-avdeev.github` (and hotkeys) open it.
   readonly property bool opened: popupOpen
   function open() { popupOpen = true; refresh() }
   function close() { popupOpen = false }

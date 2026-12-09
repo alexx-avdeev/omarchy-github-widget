@@ -2,7 +2,7 @@
 name = "github-contrib"
 version = "1.0.0"
 edition = "2021"
-description = "Prints the viewer's GitHub contribution calendar as JSON for the Omarchy alexey.github bar widget"
+description = "Prints the viewer's GitHub contribution calendar as JSON for the Omarchy alexx-avdeev.github bar widget"
 license = "MIT"
 
 [dependencies]

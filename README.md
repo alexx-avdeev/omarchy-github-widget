@@ -13,16 +13,16 @@ and refreshes every 10 minutes (the widget's `refreshIntervalSec` setting).
 ## Install
 
 ```bash
-omarchy plugin add https://github.com/<owner>/omarchy-github-widget.git --enable
+omarchy plugin add https://github.com/alexx-avdeev/omarchy-github-widget.git --enable
 ```
 
-It installs as `alexey.github`. To put it next to the coding agents icon:
+It installs as `alexx-avdeev.github`. To put it next to the coding agents icon:
 
 ```bash
-omarchy bar move alexey.github --after omarchy.agents
+omarchy bar move alexx-avdeev.github --after omarchy.agents
 ```
 
-Update later with `omarchy plugin update alexey.github`.
+Update later with `omarchy plugin update alexx-avdeev.github`.
 
 The fetcher is a prebuilt x86_64 Linux binary (`github-contrib`) that needs only
 libc, so nothing is compiled on install.
@@ -36,7 +36,7 @@ libc, so nothing is compiled on install.
 For live editing, link the repo in as the installed plugin:
 
 ```bash
-ln -s "$PWD" ~/.config/omarchy/plugins/alexey.github
+ln -s "$PWD" ~/.config/omarchy/plugins/alexx-avdeev.github
 ```
 
 If a change doesn't show up on the bar, run `omarchy-restart-shell`.

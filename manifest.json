@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "alexey.github",
+  "id": "alexx-avdeev.github",
   "name": "GitHub",
   "version": "1.0.0",
-  "author": "alexey",
+  "author": "alexx-avdeev",
   "license": "MIT",
   "description": "Your GitHub activity: contributions, review requests, open pull requests and notifications",
   "kinds": [
