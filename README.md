@@ -10,18 +10,36 @@ and refreshes every 10 minutes (the widget's `refreshIntervalSec` setting).
 
 - Left click: open the chart · middle click: refresh · right click: open your profile
 
-## Layout
-
-- `plugin/` — the QML bar widget, manifest and translations (en, ru)
-- `src/main.rs` — `github-contrib`, the Rust fetcher that prints the calendar as JSON
-
 ## Install
 
 ```bash
-./install.sh
-omarchy bar put alexey.github --after omarchy.agents
-omarchy-restart-shell   # if the bar doesn't pick up the change
+omarchy plugin add https://github.com/<owner>/omarchy-github-widget.git --enable
 ```
+
+It installs as `alexey.github`. To put it next to the coding agents icon:
+
+```bash
+omarchy bar move alexey.github --after omarchy.agents
+```
+
+Update later with `omarchy plugin update alexey.github`.
+
+The fetcher is a prebuilt x86_64 Linux binary (`github-contrib`) that needs only
+libc, so nothing is compiled on install.
+
+## Development
+
+- `BarWidget.qml`, `manifest.json`, `i18n/`: the widget (Quickshell QML)
+- `fetcher/`: the Rust source for `github-contrib`, which prints the calendar as JSON
+- `./build.sh`: rebuilds `github-contrib` at the repo root; commit the result
+
+For live editing, link the repo in as the installed plugin:
+
+```bash
+ln -s "$PWD" ~/.config/omarchy/plugins/alexey.github
+```
+
+If a change doesn't show up on the bar, run `omarchy-restart-shell`.
 
 ## License
 

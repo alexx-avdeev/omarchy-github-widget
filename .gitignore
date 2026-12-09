@@ -1,1 +1,2 @@
-target/
+# Built by build.sh into ~/.cache; the binary at the root is committed.
+fetcher/target/
