@@ -1,14 +1,9 @@
 # GitHub contributions for the Omarchy bar
 
-A bar widget for the [Omarchy](https://omarchy.org) shell: the GitHub mark in the bar,
-and on click your last year of contributions as a heatmap in the current theme's
-accent color, with today, the last 7 days, and current and longest streaks.
+Your GitHub contribution chart, one click away in the [Omarchy](https://omarchy.org) bar,
+in your theme's colors. No setup: if you're signed in to GitHub with `gh`, it just works.
 
-No setup: the fetcher uses `$GH_TOKEN` / `$GITHUB_TOKEN`, then `gh auth token`,
-then git's stored credential for github.com. It talks only to `api.github.com`
-and refreshes every 10 minutes (the widget's `refreshIntervalSec` setting).
-
-- Left click: open the chart · middle click: refresh · right click: open your profile
+![The GitHub icon in the Omarchy bar, with the contribution chart open below it](docs/screenshot.png)
 
 ## Install
 
@@ -16,22 +11,63 @@ and refreshes every 10 minutes (the widget's `refreshIntervalSec` setting).
 omarchy plugin add https://github.com/alexx-avdeev/omarchy-github-widget.git --enable
 ```
 
-It installs as `alexx-avdeev.github`. To put it next to the coding agents icon:
+You'll be asked which section of the bar to put it in. To place it next to the
+coding agents icon, as in the screenshot:
 
 ```bash
 omarchy bar move alexx-avdeev.github --after omarchy.agents
 ```
 
-Update later with `omarchy plugin update alexx-avdeev.github`.
+If the icon doesn't appear, run `omarchy-restart-shell`.
 
-The fetcher is a prebuilt x86_64 Linux binary (`github-contrib`) that needs only
-libc, so nothing is compiled on install.
+## How to use it
+
+| Action | What it does |
+|---|---|
+| Left click the GitHub icon | Opens the chart. Click anywhere else to close it |
+| Hover a square | Shows that day's date and number of contributions |
+| Middle click | Refreshes now |
+| Right click | Opens your GitHub profile in the browser |
+
+The chart covers the last year, one column per week, with Sunday at the top, as
+on your GitHub profile. Grey squares are days without contributions; the
+others are shaded in your theme's accent color, brighter for busier days. Below it are today's contributions,
+the last 7 days, and your current and longest streaks. Switching themes
+recolors it right away.
+
+It refreshes every 10 minutes. To change that (60 to 3600 seconds):
+
+```bash
+omarchy bar set alexx-avdeev.github refreshIntervalSec 300
+```
+
+## Signing in
+
+There's nothing to configure. The widget uses the first of these it finds:
+
+1. `$GH_TOKEN` or `$GITHUB_TOKEN`
+2. The [GitHub CLI](https://cli.github.com) login (`gh auth login`)
+3. A GitHub password or token saved in git's credential helper
+
+If none is found, the chart says so and suggests `gh auth login`. The token is
+only sent to `api.github.com`, and the widget only reads your contribution
+calendar. It never prompts and never stores anything.
+
+## Update and remove
+
+```bash
+omarchy plugin update alexx-avdeev.github
+omarchy plugin remove alexx-avdeev.github
+```
 
 ## Development
 
-- `BarWidget.qml`, `manifest.json`, `i18n/`: the widget (Quickshell QML)
-- `fetcher/`: the Rust source for `github-contrib`, which prints the calendar as JSON
-- `./build.sh`: rebuilds `github-contrib` at the repo root; commit the result
+- `BarWidget.qml`, `manifest.json`, `i18n/`: the widget, written in QML for the
+  Omarchy shell (Quickshell). Translations: English and Russian.
+- `fetcher/`: the Rust source for `github-contrib`, which prints the calendar as JSON.
+- `./build.sh`: rebuilds `github-contrib` at the repo root. Commit the result,
+  because `omarchy plugin add` only clones the repo and builds nothing. The
+  committed binary is for x86_64 Linux and needs only libc.
 
 For live editing, link the repo in as the installed plugin:
 
