@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "alexey.github",
+  "name": "GitHub",
+  "version": "1.0.0",
+  "author": "alexey",
+  "license": "MIT",
+  "description": "Your GitHub activity: contributions, review requests, open pull requests and notifications",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "GitHub",
+    "description": "Contributions, review requests and open pull requests. Uses gh, $GH_TOKEN/$GITHUB_TOKEN or git's stored GitHub credential; refreshes from api.github.com on an interval.",
+    "category": "Tools",
+    "aliases": [
+      "github",
+      "gh"
+    ],
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "refreshIntervalSec": 600
+    },
+    "schema": [
+      {
+        "key": "refreshIntervalSec",
+        "type": "integer",
+        "label": "Refresh interval (seconds)",
+        "min": 60,
+        "max": 3600,
+        "step": 60,
+        "defaultValue": 600,
+        "description": "How often to ask api.github.com for new activity."
+      }
+    ]
+  }
+}

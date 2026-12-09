@@ -1,0 +1,17 @@
+{
+  "tooltip": "GitHub contributions",
+  "contributions": { "one": "%1 contribution in the last year", "other": "%1 contributions in the last year" },
+  "today": "Today",
+  "week": "Last 7 days",
+  "streak": "Current streak",
+  "longest": "Longest streak",
+  "days": { "one": "%1 day", "other": "%1 days" },
+  "day": { "one": "%1 contribution on %2", "other": "%1 contributions on %2" },
+  "less": "Less",
+  "more": "More",
+  "loading": "Loading…",
+  "error.noauth": "No GitHub sign-in found. Run gh auth login, or set GH_TOKEN.",
+  "error.unauthorized": "GitHub refused the saved credential. Run gh auth login again.",
+  "error.offline": "Can't reach GitHub right now.",
+  "error.http": "GitHub answered with an error."
+}
