@@ -1,17 +1,55 @@
 {
   "tooltip": "Вклад на GitHub",
-  "contributions": { "one": "%1 вклад за последний год", "few": "%1 вклада за последний год", "many": "%1 вкладов за последний год", "other": "%1 вклада за последний год" },
+  "contributions": {
+    "one": "%1 вклад за последний год",
+    "few": "%1 вклада за последний год",
+    "many": "%1 вкладов за последний год",
+    "other": "%1 вклада за последний год"
+  },
   "today": "Сегодня",
   "week": "За 7 дней",
   "streak": "Текущая серия",
   "longest": "Самая длинная серия",
-  "days": { "one": "%1 день", "few": "%1 дня", "many": "%1 дней", "other": "%1 дня" },
-  "day": { "one": "%1 вклад, %2", "few": "%1 вклада, %2", "many": "%1 вкладов, %2", "other": "%1 вклада, %2" },
+  "days": {
+    "one": "%1 день",
+    "few": "%1 дня",
+    "many": "%1 дней",
+    "other": "%1 дня"
+  },
+  "day": {
+    "one": "%1 вклад, %2",
+    "few": "%1 вклада, %2",
+    "many": "%1 вкладов, %2",
+    "other": "%1 вклада, %2"
+  },
   "less": "Меньше",
   "more": "Больше",
   "loading": "Загрузка…",
   "error.noauth": "Вход в GitHub не найден. Выполните gh auth login или задайте GH_TOKEN.",
   "error.unauthorized": "GitHub отклонил сохранённые данные. Выполните gh auth login ещё раз.",
   "error.offline": "GitHub сейчас недоступен.",
-  "error.http": "GitHub ответил ошибкой."
+  "error.http": "GitHub ответил ошибкой.",
+  "tooltip.reviews": {
+    "one": "GitHub · %1 pull request ждёт вашего ревью",
+    "few": "GitHub · %1 pull request'а ждут вашего ревью",
+    "many": "GitHub · %1 pull request'ов ждут вашего ревью",
+    "other": "GitHub · %1 pull request'а ждут вашего ревью"
+  },
+  "pr.reviews": "Ждут вашего ревью",
+  "pr.mine": "Ваши pull request'ы",
+  "pr.reviewsEmpty": "Никто вас не ждёт",
+  "pr.mineEmpty": "Нет открытых pull request'ов",
+  "pr.more": {
+    "one": "Ещё %1 на GitHub",
+    "few": "Ещё %1 на GitHub",
+    "many": "Ещё %1 на GitHub",
+    "other": "Ещё %1 на GitHub"
+  },
+  "pr.draft": "Черновик",
+  "pr.approved": "Одобрен",
+  "pr.changes": "Нужны правки",
+  "ago.now": "сейчас",
+  "ago.m": "%1 мин",
+  "ago.h": "%1 ч",
+  "ago.d": "%1 д"
 }
