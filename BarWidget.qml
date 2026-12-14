@@ -49,6 +49,43 @@ BarWidget {
     return Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, a)
   }
 
+  // Opens a pull request or GitHub page. Only github.com links get through, and
+  // the URL goes to xdg-open as one argument, never through a shell.
+  function openUrl(url) {
+    var u = String(url || "")
+    if (!/^https:\/\/github\.com\/[^\s]*$/.test(u)) return
+    Quickshell.execDetached(["xdg-open", u])
+    root.close()
+  }
+
+  // "now", "5m", "3h", "2d", or a short date for anything older than a month.
+  function ago(iso) {
+    var t = Date.parse(String(iso || ""))
+    if (!isFinite(t)) return ""
+    var minutes = Math.max(0, Math.floor((Date.now() - t) / 60000))
+    if (minutes < 1) return strings.t("ago.now")
+    if (minutes < 60) return strings.t("ago.m").arg(Commons.I18n.formatNumber(minutes))
+    var hours = Math.floor(minutes / 60)
+    if (hours < 24) return strings.t("ago.h").arg(Commons.I18n.formatNumber(hours))
+    var days = Math.floor(hours / 24)
+    if (days < 30) return strings.t("ago.d").arg(Commons.I18n.formatNumber(days))
+    return new Date(t).toLocaleDateString(root.locale, Locale.ShortFormat)
+  }
+
+  function checkGlyph(state) {
+    if (state === "success") return "\u{F05E0}"
+    if (state === "failure") return "\u{F0159}"
+    if (state === "pending") return "\u{F0150}"
+    return "\u{F04C2}"
+  }
+
+  function checkColor(state) {
+    if (state === "success") return Commons.Color.accent
+    if (state === "failure") return Commons.Color.urgent
+    if (state === "pending") return Commons.Color.warning
+    return Commons.Color.muted
+  }
+
   function parseDate(s) {
     var p = String(s).split("-")
     return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]))
@@ -102,7 +139,9 @@ BarWidget {
     bar: root.bar
     text: "󰊤"
     slotSize: Style.bar.statusSlot
-    tooltipText: root.popupOpen ? "" : strings.t("tooltip")
+    tooltipText: root.popupOpen ? "" : (root.ready && root.snapshot.reviewCount > 0
+      ? strings.tn("tooltip.reviews", root.snapshot.reviewCount).arg(Commons.I18n.formatNumber(root.snapshot.reviewCount))
+      : strings.t("tooltip"))
     onPressed: function(mouseButton) {
       if (mouseButton === Qt.MiddleButton) root.refresh()
       else if (mouseButton === Qt.RightButton) {
@@ -121,6 +160,178 @@ BarWidget {
     color: Commons.Color.popups.text
     font.family: Style.font.family
     font.pixelSize: Style.font.body
+  }
+
+  // A small rounded tag: Draft, Approved, Changes requested.
+  component Badge: Rectangle {
+    property string label
+    property color tint: Commons.Color.muted
+    visible: label !== ""
+    width: badgeText.implicitWidth + Style.space(10)
+    height: badgeText.implicitHeight + Style.space(2)
+    radius: height / 2
+    color: Qt.rgba(tint.r, tint.g, tint.b, 0.16)
+    border.width: 1
+    border.color: Qt.rgba(tint.r, tint.g, tint.b, 0.5)
+    Label {
+      id: badgeText
+      anchors.centerIn: parent
+      text: parent.label
+      color: parent.tint
+      font.pixelSize: Style.font.caption
+    }
+  }
+
+  // One pull request: check status, title, and repo#number · author · age.
+  component PrRow: Rectangle {
+    id: prRow
+    property var pr: ({})
+    property bool showAuthor: false
+    readonly property string badgeLabel: pr.draft ? strings.t("pr.draft")
+      : pr.review === "approved" ? strings.t("pr.approved")
+      : pr.review === "changes" ? strings.t("pr.changes") : ""
+    readonly property color badgeTint: pr.draft ? Commons.Color.muted
+      : pr.review === "approved" ? Commons.Color.accent : Commons.Color.urgent
+
+    width: parent ? parent.width : 0
+    height: rowContent.implicitHeight + Style.space(10)
+    radius: Style.space(6)
+    color: rowHover.hovered
+      ? Qt.rgba(Commons.Color.popups.text.r, Commons.Color.popups.text.g, Commons.Color.popups.text.b, 0.07)
+      : "transparent"
+    Behavior on color { ColorAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
+
+    HoverHandler { id: rowHover; cursorShape: Qt.PointingHandCursor }
+    TapHandler { onTapped: root.openUrl(prRow.pr.url) }
+
+    Label {
+      id: mark
+      x: Style.space(6)
+      y: Style.space(5) + (titleText.implicitHeight - implicitHeight) / 2
+      text: root.checkGlyph(prRow.pr.checks)
+      color: root.checkColor(prRow.pr.checks)
+      opacity: prRow.pr.draft ? 0.6 : 1
+    }
+
+    Column {
+      id: rowContent
+      x: mark.x + mark.implicitWidth + Style.space(8)
+      y: Style.space(5)
+      width: prRow.width - x - Style.space(6)
+      spacing: Style.space(2)
+
+      Label {
+        id: titleText
+        width: parent.width
+        elide: Text.ElideRight
+        text: prRow.pr.title
+        opacity: prRow.pr.draft ? 0.7 : 1
+      }
+
+      Item {
+        width: parent.width
+        height: Math.max(meta.implicitHeight, badge.height)
+        Label {
+          id: meta
+          anchors.verticalCenter: parent.verticalCenter
+          width: parent.width - (badge.visible ? badge.width + Style.space(8) : 0)
+          elide: Text.ElideMiddle
+          font.pixelSize: Style.font.caption
+          opacity: 0.6
+          text: {
+            var parts = [prRow.pr.repo + " #" + prRow.pr.number]
+            if (prRow.showAuthor && prRow.pr.author) parts.push(prRow.pr.author)
+            var age = root.ago(prRow.pr.updated)
+            if (age) parts.push(age)
+            return parts.join("  ·  ")
+          }
+        }
+        Badge {
+          id: badge
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          label: prRow.badgeLabel
+          tint: prRow.badgeTint
+        }
+      }
+    }
+  }
+
+  // A titled list of pull requests with its total and a link to the rest.
+  component PrList: Column {
+    id: prList
+    property string title
+    property int total: 0
+    property var items: []
+    property bool showAuthor: false
+    property string emptyText
+    property real maxListHeight: Style.space(300)
+    spacing: Style.space(2)
+
+    Row {
+      spacing: Style.space(8)
+      bottomPadding: Style.space(4)
+      Label { text: prList.title; font.bold: true }
+      Rectangle {
+        anchors.verticalCenter: parent.verticalCenter
+        width: countText.implicitWidth + Style.space(12)
+        height: countText.implicitHeight + Style.space(2)
+        radius: height / 2
+        color: Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, prList.total > 0 ? 0.22 : 0.08)
+        Label {
+          id: countText
+          anchors.centerIn: parent
+          text: Commons.I18n.formatNumber(prList.total)
+          font.pixelSize: Style.font.caption
+          font.bold: true
+        }
+      }
+    }
+
+    Label {
+      visible: prList.items.length === 0
+      leftPadding: Style.space(6)
+      topPadding: Style.space(4)
+      text: prList.emptyText
+      opacity: 0.55
+    }
+
+    // Up to six rows tall; the rest scroll. Both lists share the height so
+    // the popup doesn't change size as they fill.
+    Item {
+      visible: prList.items.length > 0
+      width: parent.width
+      height: Math.min(listView.contentHeight, prList.maxListHeight)
+
+      ListView {
+        id: listView
+        anchors.fill: parent
+        clip: true
+        model: prList.items
+        boundsBehavior: Flickable.StopAtBounds
+        delegate: PrRow { pr: modelData; showAuthor: prList.showAuthor; width: listView.width - scrollTrack.width - Style.space(4) }
+      }
+
+      WheelScroll { flickable: listView; stepHeight: Style.space(24) }
+
+      // Thin scroll bar, only when there is more than fits.
+      Rectangle {
+        id: scrollTrack
+        visible: listView.contentHeight > listView.height + 1
+        anchors.right: parent.right
+        width: visible ? Style.space(3) : 0
+        height: parent.height
+        radius: width / 2
+        color: Qt.rgba(Commons.Color.popups.text.r, Commons.Color.popups.text.g, Commons.Color.popups.text.b, 0.06)
+        Rectangle {
+          width: parent.width
+          radius: width / 2
+          y: listView.visibleArea.yPosition * parent.height
+          height: Math.max(Style.space(16), listView.visibleArea.heightRatio * parent.height)
+          color: Qt.rgba(Commons.Color.popups.text.r, Commons.Color.popups.text.g, Commons.Color.popups.text.b, 0.35)
+        }
+      }
+    }
   }
 
   component Stat: Column {
@@ -273,6 +484,39 @@ BarWidget {
         Stat { title: strings.t("week"); value: root.ready ? Commons.I18n.formatNumber(root.snapshot.week) : "" }
         Stat { title: strings.t("streak"); value: root.ready ? strings.tn("days", root.snapshot.streak).arg(Commons.I18n.formatNumber(root.snapshot.streak)) : "" }
         Stat { title: strings.t("longest"); value: root.ready ? strings.tn("days", root.snapshot.longest).arg(Commons.I18n.formatNumber(root.snapshot.longest)) : "" }
+      }
+
+      Rectangle {
+        visible: root.ready
+        width: parent.width
+        height: 1
+        color: Qt.rgba(Commons.Color.popups.text.r, Commons.Color.popups.text.g, Commons.Color.popups.text.b, 0.1)
+      }
+
+      // Waiting for your review first: that's someone else waiting on you.
+      Row {
+        id: prColumns
+        visible: root.ready
+        width: parent.width
+        spacing: Style.space(24)
+        readonly property real columnWidth: (width - spacing) / 2
+
+        PrList {
+          width: prColumns.columnWidth
+          title: strings.t("pr.reviews")
+          total: root.ready ? root.snapshot.reviewCount || 0 : 0
+          items: root.ready && Array.isArray(root.snapshot.reviews) ? root.snapshot.reviews : []
+          showAuthor: true
+          emptyText: strings.t("pr.reviewsEmpty")
+        }
+
+        PrList {
+          width: prColumns.columnWidth
+          title: strings.t("pr.mine")
+          total: root.ready ? root.snapshot.myPrCount || 0 : 0
+          items: root.ready && Array.isArray(root.snapshot.myPrs) ? root.snapshot.myPrs : []
+          emptyText: strings.t("pr.mineEmpty")
+        }
       }
     }
   }
