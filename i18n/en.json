@@ -31,10 +31,6 @@
   "pr.mine": "Your pull requests",
   "pr.reviewsEmpty": "Nobody is waiting on you",
   "pr.mineEmpty": "No open pull requests",
-  "pr.more": {
-    "one": "%1 more on GitHub",
-    "other": "%1 more on GitHub"
-  },
   "pr.draft": "Draft",
   "pr.approved": "Approved",
   "pr.changes": "Changes requested",

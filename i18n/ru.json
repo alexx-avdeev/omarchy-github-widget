@@ -39,12 +39,6 @@
   "pr.mine": "Ваши pull request'ы",
   "pr.reviewsEmpty": "Никто вас не ждёт",
   "pr.mineEmpty": "Нет открытых pull request'ов",
-  "pr.more": {
-    "one": "Ещё %1 на GitHub",
-    "few": "Ещё %1 на GitHub",
-    "many": "Ещё %1 на GitHub",
-    "other": "Ещё %1 на GitHub"
-  },
   "pr.draft": "Черновик",
   "pr.approved": "Одобрен",
   "pr.changes": "Нужны правки",

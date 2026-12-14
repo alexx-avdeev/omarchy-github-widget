@@ -14,12 +14,12 @@ use std::time::Duration;
 
 const API: &str = "https://api.github.com/graphql";
 const MAX_BYTES: u64 = 2 * 1024 * 1024;
-/// How many pull requests each list shows; the counts cover the rest.
-const LIST_SIZE: usize = 6;
+/// How many pull requests each list holds; the widget scrolls through them.
+const LIST_SIZE: usize = 50;
 const QUERY: &str = "query { viewer { login contributionsCollection { contributionCalendar { \
     totalContributions weeks { contributionDays { date weekday contributionCount contributionLevel } } } } } \
-  mine: search(query: \"is:open is:pr author:@me archived:false sort:updated-desc\", type: ISSUE, first: 8) { issueCount nodes { ...pr } } \
-  reviews: search(query: \"is:open is:pr review-requested:@me archived:false sort:updated-desc\", type: ISSUE, first: 8) { issueCount nodes { ...pr } } } \
+  mine: search(query: \"is:open is:pr author:@me archived:false sort:updated-desc\", type: ISSUE, first: 50) { issueCount nodes { ...pr } } \
+  reviews: search(query: \"is:open is:pr review-requested:@me archived:false sort:updated-desc\", type: ISSUE, first: 50) { issueCount nodes { ...pr } } } \
 fragment pr on PullRequest { title number url isDraft updatedAt reviewDecision author { login } \
   repository { nameWithOwner } commits(last: 1) { nodes { commit { statusCheckRollup { state } } } } }";
 

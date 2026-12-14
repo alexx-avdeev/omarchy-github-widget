@@ -139,8 +139,6 @@ BarWidget {
     bar: root.bar
     text: "󰊤"
     slotSize: Style.bar.statusSlot
-    // Pull requests waiting for your review, counted beside the icon.
-    labelText: root.ready && root.snapshot.reviewCount > 0 ? Commons.I18n.formatNumber(root.snapshot.reviewCount) : ""
     tooltipText: root.popupOpen ? "" : (root.ready && root.snapshot.reviewCount > 0
       ? strings.tn("tooltip.reviews", root.snapshot.reviewCount).arg(Commons.I18n.formatNumber(root.snapshot.reviewCount))
       : strings.t("tooltip"))
@@ -267,7 +265,7 @@ BarWidget {
     property var items: []
     property bool showAuthor: false
     property string emptyText
-    property string moreUrl
+    property real maxListHeight: Style.space(300)
     spacing: Style.space(2)
 
     Row {
@@ -298,21 +296,41 @@ BarWidget {
       opacity: 0.55
     }
 
-    Repeater {
-      model: prList.items
-      PrRow { pr: modelData; showAuthor: prList.showAuthor }
-    }
+    // Up to six rows tall; the rest scroll. Both lists share the height so
+    // the popup doesn't change size as they fill.
+    Item {
+      visible: prList.items.length > 0
+      width: parent.width
+      height: Math.min(listView.contentHeight, prList.maxListHeight)
 
-    Label {
-      visible: prList.total > prList.items.length
-      leftPadding: Style.space(6)
-      topPadding: Style.space(4)
-      text: strings.tn("pr.more", prList.total - prList.items.length).arg(Commons.I18n.formatNumber(prList.total - prList.items.length)) + "  \u{F005C}"
-      color: moreHover.hovered ? Commons.Color.accent : Commons.Color.popups.text
-      opacity: moreHover.hovered ? 1 : 0.65
-      font.pixelSize: Style.font.caption
-      HoverHandler { id: moreHover; cursorShape: Qt.PointingHandCursor }
-      TapHandler { onTapped: root.openUrl(prList.moreUrl) }
+      ListView {
+        id: listView
+        anchors.fill: parent
+        clip: true
+        model: prList.items
+        boundsBehavior: Flickable.StopAtBounds
+        delegate: PrRow { pr: modelData; showAuthor: prList.showAuthor; width: listView.width - scrollTrack.width - Style.space(4) }
+      }
+
+      WheelScroll { flickable: listView; stepHeight: Style.space(24) }
+
+      // Thin scroll bar, only when there is more than fits.
+      Rectangle {
+        id: scrollTrack
+        visible: listView.contentHeight > listView.height + 1
+        anchors.right: parent.right
+        width: visible ? Style.space(3) : 0
+        height: parent.height
+        radius: width / 2
+        color: Qt.rgba(Commons.Color.popups.text.r, Commons.Color.popups.text.g, Commons.Color.popups.text.b, 0.06)
+        Rectangle {
+          width: parent.width
+          radius: width / 2
+          y: listView.visibleArea.yPosition * parent.height
+          height: Math.max(Style.space(16), listView.visibleArea.heightRatio * parent.height)
+          color: Qt.rgba(Commons.Color.popups.text.r, Commons.Color.popups.text.g, Commons.Color.popups.text.b, 0.35)
+        }
+      }
     }
   }
 
@@ -490,7 +508,6 @@ BarWidget {
           items: root.ready && Array.isArray(root.snapshot.reviews) ? root.snapshot.reviews : []
           showAuthor: true
           emptyText: strings.t("pr.reviewsEmpty")
-          moreUrl: "https://github.com/pulls/review-requested"
         }
 
         PrList {
@@ -499,7 +516,6 @@ BarWidget {
           total: root.ready ? root.snapshot.myPrCount || 0 : 0
           items: root.ready && Array.isArray(root.snapshot.myPrs) ? root.snapshot.myPrs : []
           emptyText: strings.t("pr.mineEmpty")
-          moreUrl: "https://github.com/pulls"
         }
       }
     }
