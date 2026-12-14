@@ -40,10 +40,11 @@ recolors it right away.
 Under the chart are two lists, side by side:
 
 - **Waiting for your review**: open pull requests where your review is
-  requested, with their authors. The number next to the bar icon counts these.
+  requested, with their authors. Hover the bar icon to see how many.
 - **Your pull requests**: the open pull requests you wrote.
 
-Each shows the six most recently updated, with a link to the rest on GitHub.
+Each holds up to 50, most recently updated first, and scrolls once it's longer
+than about six rows.
 Every row has the title, `owner/repo #number` and how long ago it was updated,
 and a mark for its checks: a tick when they pass, a cross when they fail (in
 your theme's urgent color), a clock while they run, and a plain pull request
